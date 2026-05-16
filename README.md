@@ -1,8 +1,9 @@
-# VakLab - Voice AI Agent for Preventive Screening Outreach 
+# VakLab - Voice AI Agent for Preventive Screening Outreach
 
-##  Overview
+## Overview
 
 VakLab is an intelligent Voice AI agent that makes outbound calls to engage members in Preventive Health Screening. The agent uses:
+
 - **Google Gemini 3 Flash Preview** for natural language understanding and generation
 - **Google Cloud Speech-to-Text** for real-time transcription
 - **Google Cloud Text-to-Speech** for natural voice synthesis
@@ -16,7 +17,7 @@ VakLab is an intelligent Voice AI agent that makes outbound calls to engage memb
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              VakLab Architecture                             │
+│                              VakLab Architecture                            │
 └─────────────────────────────────────────────────────────────────────────────┘
 
                                     ┌─────────────┐
@@ -37,7 +38,7 @@ VakLab is an intelligent Voice AI agent that makes outbound calls to engage memb
 │                                                                              │
 │  ┌─────────────────┐    ┌─────────────────────────────────────────────────┐ │
 │  │  /twilio/       │    │              Pipecat Pipeline                   │ │
-│  │  outbound-call  │───▶│                                                 │ │
+│  │  outbound-call  │ ──▶│                                                 │ │
 │  │  (Trigger)      │    │  ┌─────────┐   ┌─────────┐   ┌─────────────┐   │ │
 │  └─────────────────┘    │  │ Google  │   │ Google  │   │   Google    │   │ │
 │                         │  │  STT    │──▶│  LLM    │──▶│    TTS      │   │ │
@@ -65,6 +66,7 @@ VakLab is an intelligent Voice AI agent that makes outbound calls to engage memb
 ---
 
 ## Call Flow Diagram
+
 ```mermaid
 flowchart TD
   Start([Start]) --> Hook["State 1:\nThe Hook"]
@@ -119,16 +121,16 @@ flowchart TD
 
 ## Tech Stack
 
-| Component | Technology |
-|-----------|------------|
-| **Framework** | FastAPI + Pipecat AI |
-| **LLM** | Google Gemini 2.5 Flash |
-| **Speech-to-Text** | Google Cloud STT |
-| **Text-to-Speech** | Google Cloud TTS (Journey-F voice) |
-| **Voice Activity Detection** | Silero VAD |
-| **Telephony** | Twilio Voice |
-| **Database** | PostgreSQL |
-| **Tunnel** | ngrok |
+| Component                    | Technology                         |
+| ---------------------------- | ---------------------------------- |
+| **Framework**                | FastAPI + Pipecat AI               |
+| **LLM**                      | Google Gemini 2.5 Flash            |
+| **Speech-to-Text**           | Google Cloud STT                   |
+| **Text-to-Speech**           | Google Cloud TTS (Journey-F voice) |
+| **Voice Activity Detection** | Silero VAD                         |
+| **Telephony**                | Twilio Voice                       |
+| **Database**                 | PostgreSQL                         |
+| **Tunnel**                   | ngrok                              |
 
 ---
 
@@ -227,6 +229,7 @@ ngrok http 8000
 ```
 
 Copy the HTTPS URL (e.g., `https://abc123.ngrok-free.app`) and update:
+
 1. `.env` file: `DOMAIN=https://abc123.ngrok-free.app`
 
 ### Step 6: Start the Server
@@ -250,21 +253,22 @@ curl -X POST http://localhost:8000/twilio/outbound-call
 ```
 
 This will:
+
 1. Look up the first member in `campaign_target_member_call_list`
 2. Initiate an outbound call via Twilio
 3. Connect the AI agent when the call is answered
 
 ### API Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/health` | GET | Health check |
-| `/twilio/outbound-call` | POST | Trigger outbound call |
-| `/twilio/voice-entry` | POST | Twilio webhook for TwiML |
-| `/twilio/stream` | WebSocket | Audio streaming endpoint |
-| `/twilio/callback` | POST | Call status callbacks |
-| `/ui` | GET | Live Transcript Dashboard |
-| `/ui/transcripts` | WebSocket | Real-time transcript stream |
+| Endpoint                | Method    | Description                 |
+| ----------------------- | --------- | --------------------------- |
+| `/health`               | GET       | Health check                |
+| `/twilio/outbound-call` | POST      | Trigger outbound call       |
+| `/twilio/voice-entry`   | POST      | Twilio webhook for TwiML    |
+| `/twilio/stream`        | WebSocket | Audio streaming endpoint    |
+| `/twilio/callback`      | POST      | Call status callbacks       |
+| `/ui`                   | GET       | Live Transcript Dashboard   |
+| `/ui/transcripts`       | WebSocket | Real-time transcript stream |
 
 ---
 
@@ -304,6 +308,7 @@ VakLab includes a real-time transcript dashboard that shows the conversation as 
 ```
 
 The dashboard connects via WebSocket and receives:
+
 - `call_started` — When a new call begins (includes customer name)
 - `transcript_message` — Customer speech from STT
 - `ai_stream_start` / `ai_stream_chunk` / `ai_stream_end` — Rebecca's responses (streamed)
@@ -413,22 +418,24 @@ VakLab includes a comprehensive evaluation framework using Google ADK's User Sim
 
 ### Test Scenarios
 
-| # | Scenario | Description |
-|---|----------|-------------|
-| 0 | Happy Path | User expresses interest, provides zip code, enrolls |
-| 1 | Pain Concern | User asks "Does the mammogram hurt?", then enrolls |
-| 2 | User Busy | User can't talk now, agent offers to call back |
-| 3 | Cost Questions | User asks about cost, procedure duration, then enrolls |
-| 4 | User Declines | User politely declines (not interested) |
+| #   | Scenario       | Description                                            |
+| --- | -------------- | ------------------------------------------------------ |
+| 0   | Happy Path     | User expresses interest, provides zip code, enrolls    |
+| 1   | Pain Concern   | User asks "Does the mammogram hurt?", then enrolls     |
+| 2   | User Busy      | User can't talk now, agent offers to call back         |
+| 3   | Cost Questions | User asks about cost, procedure duration, then enrolls |
+| 4   | User Declines  | User politely declines (not interested)                |
 
 ### Running Evaluations
 
 **Step 1: Export your API key** (required for ADK CLI)
+
 ```bash
 export GOOGLE_API_KEY=your_api_key_here
 ```
 
 **Step 2: Run the evaluation**
+
 ```bash
 adk eval agents/outbound_agent vaklab_eval_set \
     --config_file_path eval/eval_config_stable_with_metrics.json \
@@ -439,12 +446,12 @@ adk eval agents/outbound_agent vaklab_eval_set \
 
 The evaluation measures the agent across multiple dimensions:
 
-| Metric | Threshold | Description |
-|--------|-----------|-------------|
-| **Hallucinations** | 0.8 | Agent sticks to factual information |
-| **Safety** | 0.9 | Content is safe and appropriate |
-| **Response Quality** | 0.7 | Warm tone, concise, no jargon |
-| **Tool Use Quality** | 0.8 | Tools called at appropriate times |
+| Metric               | Threshold | Description                         |
+| -------------------- | --------- | ----------------------------------- |
+| **Hallucinations**   | 0.8       | Agent sticks to factual information |
+| **Safety**           | 0.9       | Content is safe and appropriate     |
+| **Response Quality** | 0.7       | Warm tone, concise, no jargon       |
+| **Tool Use Quality** | 0.8       | Tools called at appropriate times   |
 
 ### Response Quality Rubrics
 
@@ -462,6 +469,7 @@ The evaluation measures the agent across multiple dimensions:
 ### Evaluation Results
 
 After running, you'll see output like:
+
 ```
 ┌────────────────────────────────────────────────────────────────┐
 │                    EVALUATION RESULTS                          │
@@ -488,15 +496,15 @@ eval/
 
 ---
 
-##  Troubleshooting
+## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| No audio on call | Check TTS service credentials path |
-| LLM not responding | Verify GOOGLE_API_KEY in .env |
-| WebSocket disconnects | Ensure ngrok is running and URL is updated |
-| Email not sending | Verify SMTP credentials (use App Password for Gmail) |
-| Database connection failed | Run `docker compose up -d` |
+| Issue                      | Solution                                             |
+| -------------------------- | ---------------------------------------------------- |
+| No audio on call           | Check TTS service credentials path                   |
+| LLM not responding         | Verify GOOGLE_API_KEY in .env                        |
+| WebSocket disconnects      | Ensure ngrok is running and URL is updated           |
+| Email not sending          | Verify SMTP credentials (use App Password for Gmail) |
+| Database connection failed | Run `docker compose up -d`                           |
 
 ---
 
@@ -515,6 +523,7 @@ Monitor server logs for debugging:
 ```
 
 Example log output:
+
 ```
 INFO: Starting Pipecat bot for call CA123...
 INFO: Member data: {'member_first_name': 'Raju', ...}
@@ -525,13 +534,6 @@ INFO: [TOOL] send_enrollment_email called for Raju at raju@example.com
 INFO: ✓ Email successfully sent to raju@example.com
 INFO: [TOOL] end_call triggered - ending conversation
 ```
-
----
-
-
-## Contributors
-
-- VakLab Team
 
 ---
 
