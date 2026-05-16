@@ -45,6 +45,18 @@ venv.bak/
 .env
 .env.*
 
+# Logs
+*.log
+server.log
+
+# Cloud credentials and sensitive files
+cool-furnace*.json
+*-[a-f0-9]{8}-[a-f0-9]{32}.json
+
+# ADK and evaluation artifacts
+.adk/
+agents/**/.adk/
+
 # PyInstaller
 *.manifest
 *.spec
